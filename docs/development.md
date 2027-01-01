@@ -7,7 +7,6 @@ Dev Containerを使う場合は、VS Codeの「Reopen in Container」で開き�
 python3 -m unittest discover -s tests
 go version
 node --version
-gh auth status
 go test ./...
 go vet ./...
 bash scripts/build.sh
@@ -15,23 +14,7 @@ bash scripts/build.sh
 
 Go 1.26、Node.js 24、Python 3、GitHub CLIを用意する。
 ReleaseのCLI利用には開発ツールは不要。ソースからのCLIビルドにはGoが必要。Node.jsはブラウザ用アダプターの検証、Pythonは調査版の検証に使う。
-現在のDev Container定義はLinuxホスト上のCodex standaloneとファイル形式の認証キャッシュを共有する開発者向け設定。
-この方式を使わない場合は、ホスト共有用のmounts・remoteEnv・initializeCommandを外し、必要なツールをコンテナ内で用意する。
-Goをローカルに用意して開発する場合、Dev Containerと認証共有は不要。
-
-## ホストのCodex・認証共有
-
-- `~/.codex/packages/standalone/` を同じ絶対パスへ読み取り専用マウントし、`current/bin` をPATHへ追加。
-  ホストのCodex更新が反映され、コンテナへの別インストールは不要。
-- `~/.codex/auth.json` をコンテナの `/home/vscode/.codex/auth.json` へマウント。
-  トークン更新を反映するため書き込み可能で共有する。
-- `~/.config/gh/` を `/home/vscode/.config/gh/` へマウント。
-  コンテナ側のGit credential helperを `gh auth setup-git` で設定する。
-- 認証ファイルをビルドコンテキストへコピーしない。ホストのCodex設定全体も共有しない。
-- ホスト側で先にCodexとGitHub CLIへログインする。ホストの資格情報がOSのkeyringだけに保存されている場合は、このファイル共有方式では利用できない。
-- 認証を共有するため、コンテナ内でのlogoutなどはホストにも影響する。
-
-認証キャッシュの説明: [OpenAI公式ドキュメント](https://learn.chatgpt.com/docs/auth#login-caching)。
+Dev Container の起動やビルドにホストの認証情報は不要。GitHub CLI を使う場合はコンテナ内でログインする。
 
 ## アプリの構成方針
 
